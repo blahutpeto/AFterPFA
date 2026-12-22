@@ -1,58 +1,66 @@
-# AFterPFA
+# AFterPFA – AF recurrence risk after pulsed field ablation (Farapulse)
 
-Predikcia rizika recidívy fibrilácie predsiení (FP) v 3.–12. mesiaci po prvej ablácii pulzným poľom (PFA) systémom Farapulse.
-Projekt je súčasťou MSc práce *Predikcia recidívy fibrilácie predsiení po katétrovej ablácii pomocou strojového učenia* (VITA Academy, 2026) – autor: MUDr. Peter Blahut.
+**AFterPFA** is a machine learning model and Streamlit web app that predicts the risk of **atrial fibrillation (AF) recurrence** in months 3–12 after a **first catheter ablation with pulsed field ablation (PFA)** using the **Farapulse** system (FARAWAVE catheter). The model is a **logistic regression** with 10 routinely available clinical parameters, trained on a **synthetic dataset** derived from published PFA studies and registries.
 
-> **Upozornenie:** edukačný a výskumný nástroj. Model je natrénovaný na **syntetických dátach** a **nebol validovaný na pacientoch**. Nie je to zdravotnícka pomôcka a nesmie sa používať na diagnostiku, liečbu ani rozhodovanie o ablácii.
+The project is part of the MSc thesis *Prediction of atrial fibrillation recurrence after catheter ablation using machine learning* (VITA Academy, 2026) by Peter Blahut, MD.
 
-## Obsah repozitára
+> **Disclaimer:** educational and research tool only. The model was trained on **synthetic data** and has **not been validated in patients**. It is not a medical device and must not be used for diagnosis, treatment or decisions about ablation.
 
-| Súbor | Popis |
+## Repository contents
+
+| File | Description |
 |---|---|
-| `generuj_dataset.py` | generátor syntetického datasetu 2000 pacientov (seed = 42) |
-| `trenuj_model.py` | tréning a vyhodnotenie modelov (logistická regresia, Random Forest) |
-| `app.py` | webová aplikácia v Streamlit (SK / EN / DE) |
-| `af_recidiva_synteticky.csv` | vygenerovaný syntetický dataset |
-| `model_lr.joblib` | natrénovaný model logistickej regresie (používa ho `app.py`) |
-| `roc.png`, `kalibracia.png` | ROC krivka a kalibračná krivka modelov |
-| `obr1_histogramy.png`, `obr2_recidiva_typ_fp.png`, `obr5_aplikacia.png` | obrázky z práce |
-| `requirements.txt` | potrebné knižnice |
+| `generuj_dataset.py` | synthetic dataset generator, 2,000 patients (seed = 42) |
+| `trenuj_model.py` | model training and evaluation (logistic regression, Random Forest) |
+| `app.py` | Streamlit web app (Slovak / English / German) |
+| `af_recidiva_synteticky.csv` | generated synthetic dataset |
+| `model_lr.joblib` | trained logistic regression model (used by `app.py`) |
+| `roc.png`, `kalibracia.png` | ROC curve and calibration curve |
+| `obr1_histogramy.png`, `obr2_recidiva_typ_fp.png`, `obr5_aplikacia.png` | figures from the thesis |
+| `requirements.txt` | required Python packages |
 
-## Spustenie
+## Quick start
 
-Python 3.10 alebo novší.
+Python 3.10 or newer.
 
 ```bash
 pip install -r requirements.txt
-python generuj_dataset.py      # vytvorí af_recidiva_synteticky.csv
-python trenuj_model.py         # vytvorí model_lr.joblib, roc.png, kalibracia.png a vypíše metriky
-streamlit run app.py           # spustí aplikáciu v prehliadači
+python generuj_dataset.py      # creates af_recidiva_synteticky.csv
+python trenuj_model.py         # creates model_lr.joblib, roc.png, kalibracia.png and prints metrics
+streamlit run app.py           # starts the app in the browser
 ```
 
-Generátor aj tréning používajú pevný seed, takže opakované spustenie vytvorí rovnaký dataset a rovnaký model.
+Both the generator and the training script use a fixed random seed, so every run reproduces the same dataset and the same model.
 
-## Dáta
+## Data
 
-Syntetický dataset vychádza zo súhrnných údajov publikovaných štúdií a registrov o PFA katétrom FARAWAVE (MANIFEST-PF, EU-PORIA, FARADISE, ATHENA, ADVENT, ADVANTAGE AF, Eberl et al. 2026, Bisignani et al. 2025) a pre NT-proBNP zo štúdie Bruss et al. 2026. Časť efektov je odhadom autora (opis v práci, tabuľka 11). Recidíva sa generuje logistickým modelom; intercept je nastavený na celkovú recidívu približne 21 %.
+The synthetic dataset is based on summary data from published studies and registries of pulsed field ablation with the FARAWAVE catheter: MANIFEST-PF, EU-PORIA, FARADISE, ATHENA, ADVENT, ADVANTAGE AF, Eberl et al. 2026 and Bisignani et al. 2025; NT-proBNP data come from Bruss et al. 2026. Some effect sizes are the author's assumptions (documented in the thesis, Table 11). AF recurrence is generated with a logistic model; the intercept is set to an overall recurrence rate of about 21 %.
 
 ## Model
 
-- **10 parametrov:** typ FP, vek, BMI, čas od diagnózy FP, priemer ľavej predsiene (mm), LVEF, NT-proBNP, FP na EKG v deň výkonu, obštrukčné spánkové apnoe, arteriálna hypertenzia
-- **Hlavný model:** logistická regresia (L2), **porovnávací model:** Random Forest
-- **Rozdelenie dát:** 70 % tréning / 30 % test (stratifikácia), 5-násobná krížová validácia
+- **10 predictors:** AF type (paroxysmal / persistent), age, BMI, time since AF diagnosis, left atrial diameter (mm), LVEF, NT-proBNP, AF on ECG on the day of the procedure, obstructive sleep apnoea, arterial hypertension
+- **Main model:** logistic regression (L2); **comparison model:** Random Forest
+- **Data split:** 70 % training / 30 % test (stratified), 5-fold cross-validation
+- **Outcome:** AF, atrial flutter or atrial tachycardia ≥ 30 s after the 90-day blanking period (days 91–365)
 
-## Výsledky (testovacia množina, 600 pacientov)
+## Results (test set, 600 patients)
 
-| Metrika | Logistická regresia | Random Forest |
+| Metric | Logistic regression | Random Forest |
 |---|---|---|
-| ROC-AUC (krížová validácia) | 0,700 ± 0,062 | 0,696 ± 0,055 |
-| ROC-AUC (test) | 0,711 | 0,697 |
-| Senzitivita (prah podľa Youdena) | 0,674 | 0,726 |
-| Špecificita | 0,656 | 0,589 |
-| Brierovo skóre | 0,157 | 0,160 |
+| ROC-AUC (cross-validation) | 0.700 ± 0.062 | 0.696 ± 0.055 |
+| ROC-AUC (test) | 0.711 | 0.697 |
+| Sensitivity (Youden threshold) | 0.674 | 0.726 |
+| Specificity | 0.656 | 0.589 |
+| Brier score | 0.157 | 0.160 |
 
-Výsledky ukazujú, či postup funguje na syntetických dátach. Nepreukazujú klinickú presnosť – pred klinickým použitím je nutná validácia na reálnych dátach.
+The results show that the workflow works on synthetic data. They do not demonstrate clinical accuracy; validation on real patient data is required before any clinical use.
 
-## Aplikácia
+## Web app
 
-Používateľ zadá 10 parametrov (BMI sa dopočíta z výšky a hmotnosti) a dostane riziko recidívy v % a kategóriu: nízke (< 15 %), stredné (15–30 %), vysoké (> 30 %). Model platí iba pre prvú abláciu. Aplikácia neukladá žiadne údaje.
+The user enters the patient's data (BMI is calculated from height and weight) and gets the risk of AF recurrence in % and a risk category: low (< 15 %), intermediate (15–30 %), high (> 30 %). Only AF type and age are required; a missing numeric value (e.g. NT-proBNP) is replaced by the median for the given AF type from the training data, and the app shows that the estimate is less precise. The model applies to first (de novo) ablation only. The app does not store any data.
+
+Website: [www.afterpfa.com](https://www.afterpfa.com)
+
+## Keywords
+
+atrial fibrillation · AF recurrence · pulsed field ablation · PFA · Farapulse · FARAWAVE · catheter ablation · pulmonary vein isolation · risk prediction · clinical prediction model · machine learning · logistic regression · scikit-learn · Streamlit · cardiology · electrophysiology
