@@ -137,9 +137,9 @@ with c2:
     la_mm = st.number_input(t["la_mm"], 25, 70, None, placeholder=t["empty"])
     lvef = st.number_input(t["lvef"], 15, 75, None, placeholder=t["empty"])
     bnp = st.number_input(t["bnp"], 10, 10000, None, placeholder=t["empty"])
-    fp_ekg = st.radio(t["af_ecg"], t["yes_no"], horizontal=True)
-    osa = st.radio(t["osa"], t["yes_no"], horizontal=True)
-    ht = st.radio(t["htn"], t["yes_no"], horizontal=True)
+    fp_ekg = st.segmented_control(t["af_ecg"], t["yes_no"], default=t["yes_no"][0])
+    osa = st.segmented_control(t["osa"], t["yes_no"], default=t["yes_no"][0])
+    ht = st.segmented_control(t["htn"], t["yes_no"], default=t["yes_no"][0])
 
 if st.button(t["button"], type="primary"):
     typ_fp = t["af_types"].index(typ)   # 0 = paroxyzmálna, 1 = perzistentná (vrátane dlhotrvajúcej)
@@ -166,9 +166,9 @@ if st.button(t["button"], type="primary"):
         "lp_mm": cislo(la_mm, "lp_mm", t["la_mm"]),
         "lvef": cislo(lvef, "lvef", t["lvef"]),
         "nt_probnp": cislo(bnp, "nt_probnp", t["bnp"]),
-        "fp_ekg": t["yes_no"].index(fp_ekg),
-        "osa": t["yes_no"].index(osa),
-        "ht": t["yes_no"].index(ht),
+        "fp_ekg": int(fp_ekg == t["yes_no"][1]),   # tlačidlo áno = 1, nie alebo nevybraté = 0
+        "osa": int(osa == t["yes_no"][1]),
+        "ht": int(ht == t["yes_no"][1]),
         "typ_fp": typ_fp,
     }])
     p = model.predict_proba(x)[0, 1]
