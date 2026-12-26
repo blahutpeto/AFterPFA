@@ -59,7 +59,7 @@ The results show that the workflow works on synthetic data. They do not demonstr
 
 The user enters the patient's data (BMI is calculated from height and weight) and gets the risk of AF recurrence in % and a risk category: low (< 15 %), intermediate (15–30 %), high (> 30 %). Only AF type and age are required; a missing numeric value (e.g. NT-proBNP) is replaced by the median for the given AF type from the training data, and the app shows that the estimate is less precise. The model applies to first (de novo) ablation only. The app does not store any data.
 
-Website: [www.afterpfa.com](https://www.afterpfa.com)
+Website: [afterpfa.streamlit.app](https://afterpfa.streamlit.app/)
 
 ## Keywords
 
